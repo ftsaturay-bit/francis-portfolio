@@ -4,7 +4,7 @@ import { Arrow } from './Art'
 type Props = { project: Project; featured?: boolean }
 
 export function ProjectCard({ project, featured = false }: Props) {
-  const { name, category, summary, image, href, stats } = project
+  const { name, category, summary, image, imageAlt, href, stats } = project
   return (
     <article className={featured ? 'card card--featured' : 'card'}>
       <div className="tags">
@@ -13,15 +13,22 @@ export function ProjectCard({ project, featured = false }: Props) {
       </div>
       <div className="card__face">
         {image ? (
-          <img src={image} alt="" />
+          <img
+            className="card__image"
+            src={image}
+            alt={imageAlt ?? ''}
+            width={1200}
+            height={750}
+            loading={featured ? 'eager' : 'lazy'}
+          />
         ) : (
-          <div className="card__image" aria-hidden="true">
-            Image
+          <div className="card__image placeholder" aria-hidden="true">
+            [Project image]
           </div>
         )}
         <div className="card__text">
           <h3>{name}</h3>
-          {featured && <p>{summary}</p>}
+          <p>{summary}</p>
         </div>
       </div>
       <div className="card__foot">
@@ -33,14 +40,10 @@ export function ProjectCard({ project, featured = false }: Props) {
             </div>
           ))}
         </dl>
-        {href ? (
+        {href && (
           <a className="card__go" href={href} aria-label={`View ${name}`}>
             <Arrow />
           </a>
-        ) : (
-          <span className="card__go" aria-hidden="true">
-            <Arrow />
-          </span>
         )}
       </div>
     </article>

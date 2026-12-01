@@ -5,16 +5,29 @@ import { categories, projects, site } from './content'
 
 const ALL = 'All'
 
-type LinkProps = { href?: string; className?: string; children: string }
+const socials = site.socials.filter((s) => s.href)
+const hasContact = Boolean(site.email || site.cv || socials.length)
 
-/** A link once it has a URL, inactive text until then. */
-function MaybeLink({ href, className, children }: LinkProps) {
-  return href ? (
-    <a className={className} href={href}>
-      {children}
-    </a>
-  ) : (
-    <span className={className}>{children}</span>
+/** Contact actions and socials. Only those with a real URL are shown. */
+function ContactLinks() {
+  return (
+    <div className="links">
+      {site.email && (
+        <a className="button button--solid" href={`mailto:${site.email}`}>
+          Email me
+        </a>
+      )}
+      {site.cv && (
+        <a className="button" href={site.cv}>
+          View CV
+        </a>
+      )}
+      {socials.map((s) => (
+        <a key={s.label} className="link" href={s.href}>
+          {s.label}
+        </a>
+      ))}
+    </div>
   )
 }
 
@@ -39,42 +52,45 @@ function App() {
         </a>
         <nav aria-label="Main">
           <a href="#work">Work</a>
+          <a href="#about">About</a>
           <a href="#contact">Contact</a>
         </nav>
-        <div className="socials">
-          {site.socials.map((s) => (
-            <MaybeLink key={s.label} href={s.href}>
-              {s.label}
-            </MaybeLink>
-          ))}
-        </div>
-        <a className="button button--solid" href="#contact">
-          Get in touch
-        </a>
+        {hasContact && (
+          <a className="button button--solid" href="#contact">
+            Get in touch
+          </a>
+        )}
       </header>
 
       <main className="frame">
         <h1>
-          <span className="sr-only">{site.name} portfolio</span>
-          <Wordmark text="PORT_FOLIO" />
+          <span className="sr-only">{site.name}</span>
+          <Wordmark text="FRANCIS_" />
         </h1>
 
         <section className="hero" aria-label="Introduction">
+          <div className="hero__portrait">
+            {site.portrait ? (
+              <img src={site.portrait} alt={`Portrait of ${site.name}`} width={640} height={800} />
+            ) : (
+              <div className="placeholder" aria-hidden="true">
+                [Your photo]
+              </div>
+            )}
+          </div>
           <div className="hero__intro">
-            <p className="marker">{site.role}</p>
+            <p className="hero__role">{site.role}</p>
             <p>{site.intro}</p>
-          </div>
-          <div className="hero__count">
-            <p>Projects</p>
-            <strong>{String(projects.length).padStart(2, '0')}</strong>
-          </div>
-          <div className="hero__art">
-            <Blocks />
+            <p className="marker">{site.now}</p>
+            {hasContact && <ContactLinks />}
           </div>
           <ProjectCard project={featured} featured />
         </section>
 
-        <section id="work" aria-label="Work">
+        <section id="work" aria-labelledby="work-title">
+          <h2 className="title" id="work-title">
+            Work <span>{String(projects.length).padStart(2, '0')}</span>
+          </h2>
           <div className="filters">
             <div className="filters__group" role="group" aria-label="Filter by type">
               {[ALL, ...categories].map((c) => (
@@ -107,22 +123,32 @@ function App() {
           </p>
         </section>
 
+        <section className="about" id="about" aria-labelledby="about-title">
+          <div>
+            <h2 className="title" id="about-title">
+              About
+            </h2>
+            {site.about.map((text) => (
+              <p key={text}>{text}</p>
+            ))}
+          </div>
+          <div>
+            <h3>Skills</h3>
+            <ul>
+              {site.skills.map((skill) => (
+                <li key={skill}>{skill}</li>
+              ))}
+            </ul>
+          </div>
+          <Blocks />
+        </section>
+
         <footer className="contact" id="contact">
           <h2>
             Ready to discuss <span>your project?</span>
           </h2>
           <Module />
-          <div className="contact__actions">
-            <MaybeLink
-              className="button button--solid"
-              href={site.email && `mailto:${site.email}`}
-            >
-              Email me
-            </MaybeLink>
-            <MaybeLink className="button" href={site.cv}>
-              Download CV
-            </MaybeLink>
-          </div>
+          {hasContact ? <ContactLinks /> : <p>[Add your email, CV and social links]</p>}
         </footer>
       </main>
     </div>

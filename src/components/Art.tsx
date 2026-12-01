@@ -8,6 +8,10 @@ const GLYPHS: Record<string, string> = {
   F: 'M60 9H17L9 17V80 M22 42H50',
   L: 'M9 0V63L17 71H60',
   I: 'M30 0V80',
+  A: 'M9 80V58 M9 46V17L17 9H43L51 17V80 M22 50H42',
+  N: 'M9 80V30 M9 18V9H43L51 17V80',
+  C: 'M60 9H17L9 17V36 M9 48V63L17 71H60',
+  S: 'M60 9H17L9 17V32L17 40H43L51 48V63L43 71H0',
 }
 
 export function Wordmark({ text }: { text: string }) {
