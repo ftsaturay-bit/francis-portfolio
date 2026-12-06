@@ -100,6 +100,12 @@ a:hover .nudge, a:focus-visible .nudge { transform: translateY(3px); }
 .hero__name { grid-area: name; display: flex; align-items: flex-end; min-width: 0; padding: var(--top) 0 0 var(--pad); font: 700 var(--name)/0.8 var(--display); letter-spacing: -0.04em; white-space: nowrap; pointer-events: none; }
 .name-mask { position: relative; z-index: 2; flex: none; display: inline-block; overflow: hidden; padding-block: 0.07em 0.03em; color: var(--ink); }
 .name-inner { display: inline-block; }
+/* Interactive layer over the name (TechName.tsx). Once it has drawn, the real text turns transparent
+   but stays for layout, selection-free dragging and screen readers. */
+.hero__name { position: relative; }
+.tech-name { position: absolute; z-index: 3; display: block; letter-spacing: normal; pointer-events: none; }
+.hero__name[data-tech='on'] .name-inner { color: transparent; }
+.hero__name[data-tech='on'] .name-mask { pointer-events: auto; user-select: none; touch-action: pan-y; }
 .cursor { position: relative; top: -0.12em; z-index: 2; flex: none; color: var(--accent); animation: blink 1.1s steps(1) infinite; }
 
 .hero__label { grid-area: label; padding: 18px 32px 0 var(--pad); font-size: 12px; letter-spacing: 0.12em; color: var(--muted); }

@@ -3,6 +3,7 @@ import { projects, site, type PillIcon, type Segment } from '../content'
 import { useManilaTime } from '../hooks'
 import { CountUp } from './CountUp'
 import { RefinePhoto } from './RefinePhoto'
+import { TechName } from './TechName'
 
 const icons: Record<PillIcon, LucideIcon> = {
   'graduation-cap': GraduationCap,
@@ -28,9 +29,7 @@ export function Hero({ introDone }: { introDone: boolean }) {
   return (
     <section className="hero" id="top" aria-label="Introduction">
       <h1 className="hero__name">
-        <span className="name-mask">
-          <span className="name-inner">{site.name}</span>
-        </span>
+        <TechName text={site.name} active={introDone} />
         <span className="cursor" aria-hidden="true">
           _
         </span>
