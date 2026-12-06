@@ -17,7 +17,7 @@ export type Project = {
 }
 
 /** Icons available for the pills in the hero sentence. */
-export type PillIcon = 'graduation-cap' | 'gamepad-2' | 'monitor'
+export type PillIcon = 'code' | 'palette' | 'bug' | 'pencil' | 'sparkles' | 'brain'
 
 /** A run of plain text, or a keyword shown as an inline pill (tip appears on hover). */
 export type Segment = string | { pill: string; icon: PillIcon; tip?: string }
@@ -33,16 +33,27 @@ export const site = {
   name: 'Francis',
   fullName: 'Francis Adriane T. Saturay',
   role: 'CS student',
-  /** The hero's one-sentence About me. Pills pop in after the splash. */
+  /** The hero's short About me, one array per paragraph. Pills pop in after the splash. */
   intro: [
-    "I'm a ",
-    { pill: 'CS student', icon: 'graduation-cap' },
-    ' building ',
-    { pill: 'games', icon: 'gamepad-2', tip: 'Unity · C#' },
-    ' and ',
-    { pill: 'web apps', icon: 'monitor', tip: 'React · Node' },
-    ' that feel alive.',
-  ] satisfies Segment[] as Segment[],
+    [
+      'I’m a ',
+      { pill: 'full-stack dev', icon: 'code' },
+      ' who lives on the ',
+      { pill: 'front-end', icon: 'palette' },
+      ': a perfectionist in theory, a ',
+      { pill: 'debugger', icon: 'bug' },
+      ' in practice, and a ',
+      { pill: 'designer', icon: 'pencil' },
+      ' at heart.',
+    ],
+    [
+      'Lately I’ve been diving into ',
+      { pill: 'AI engineering', icon: 'sparkles' },
+      ', figuring out how to make ',
+      { pill: 'AI features', icon: 'brain' },
+      ' feel as good as they work.',
+    ],
+  ] satisfies Segment[][] as Segment[][],
   /** Shown in the live status line: "status: building" */
   status: 'building',
   city: 'Manila',

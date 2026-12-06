@@ -1,4 +1,4 @@
-import { Gamepad2, GraduationCap, Monitor, type LucideIcon } from 'lucide-react'
+import { Brain, Bug, CodeXml, Palette, Pencil, Sparkles, type LucideIcon } from 'lucide-react'
 import { projects, site, type PillIcon, type Segment } from '../content'
 import { useManilaTime } from '../hooks'
 import { CountUp } from './CountUp'
@@ -6,15 +6,31 @@ import { RefinePhoto } from './RefinePhoto'
 import { TechName } from './TechName'
 
 const icons: Record<PillIcon, LucideIcon> = {
-  'graduation-cap': GraduationCap,
-  'gamepad-2': Gamepad2,
-  monitor: Monitor,
+  code: CodeXml,
+  palette: Palette,
+  bug: Bug,
+  pencil: Pencil,
+  sparkles: Sparkles,
+  brain: Brain,
 }
 
-/** Hero sentence, with each pill numbered in reading order for the staggered pop-in. */
+/**
+ * Hero paragraphs, with each pill numbered in reading order for the staggered pop-in. Punctuation
+ * that follows a pill (the colon in "front-end:") is kept on the same line as it.
+ */
 const intro = (() => {
   let n = 0
-  return site.intro.map((seg: Segment) => (typeof seg === 'string' ? seg : { ...seg, index: n++ }))
+  return site.intro.map((para) =>
+    para.map((seg: Segment, i) => {
+      if (typeof seg === 'string') {
+        // Punctuation right after a pill is drawn with the pill instead (see `trail`).
+        return typeof para[i - 1] === 'object' ? seg.replace(/^[:;,.!?]+/, '') : seg
+      }
+      const next = para[i + 1]
+      const trail = typeof next === 'string' ? (/^[:;,.!?]+/.exec(next)?.[0] ?? '') : ''
+      return { ...seg, index: n++, trail }
+    }),
+  )
 })()
 
 /** Social links plus email. Ones without a URL yet are shown greyed out, not as links. */
@@ -66,24 +82,26 @@ export function Hero({ introDone }: { introDone: boolean }) {
         </figcaption>
       </figure>
 
-      <p className="hero__intro" data-in={introDone}>
-        {intro.map((seg, key) => {
-          if (typeof seg === 'string') return seg
-          const Icon = icons[seg.icon]
-          return (
-            <span
-              key={key}
-              className="pill"
-              data-tip={seg.tip}
-              style={{ '--i': seg.index } as React.CSSProperties}
-            >
-              <Icon className="pill__icon" size={17} strokeWidth={2.2} aria-hidden="true" />
-              <b>{seg.pill}</b>
-              {seg.tip && <span className="sr-only"> ({seg.tip})</span>}
-            </span>
-          )
-        })}
-      </p>
+      <div className="hero__intro" data-in={introDone}>
+        {intro.map((para, p) => (
+          <p key={p}>
+            {para.map((seg, key) => {
+              if (typeof seg === 'string') return seg
+              const Icon = icons[seg.icon]
+              return (
+                <span key={key} className="nowrap">
+                  <span className="pill" data-tip={seg.tip} style={{ '--i': seg.index } as React.CSSProperties}>
+                    <Icon className="pill__icon" size={17} strokeWidth={2.2} aria-hidden="true" />
+                    <b>{seg.pill}</b>
+                    {seg.tip && <span className="sr-only"> ({seg.tip})</span>}
+                  </span>
+                  {seg.trail}
+                </span>
+              )
+            })}
+          </p>
+        ))}
+      </div>
 
       <div className="hero__cta">
         <a className="button button--solid" href="#contact">
