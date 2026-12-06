@@ -44,6 +44,11 @@ export function Hero({ introDone }: { introDone: boolean }) {
 
   return (
     <section className="hero" id="top" aria-label="Introduction">
+      {/* Guide along the left edge of the text column, crossing the photo frame's top and bottom lines */}
+      <span className="hero__edge" aria-hidden="true">
+        <span className="cross edge-cross--top" />
+        <span className="cross edge-cross--bottom" />
+      </span>
       <h1 className="hero__name">
         <TechName text={site.name} active={introDone} />
         <span className="cursor" aria-hidden="true">
@@ -53,6 +58,11 @@ export function Hero({ introDone }: { introDone: boolean }) {
 
       <p className="hero__label">
         {site.fullName.toUpperCase()} — {site.role.toUpperCase()}, {site.city.toUpperCase()} {site.country}
+        {/* Divider under the label, crossing the text-edge line and the photo's left line */}
+        <span className="label-rule" aria-hidden="true">
+          <span className="cross label-cross--edge" />
+          <span className="cross label-cross--photo" />
+        </span>
       </p>
 
       <figure className="hero__photo">

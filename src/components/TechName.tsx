@@ -85,6 +85,9 @@ export function TechName({ text, active }: { text: string; active: boolean }) {
     let placed = false
     let dragging = -1
     let cursor = ''
+    /** Type guides: cap height, x-height and baseline, from the text edge to the end of the "_". */
+    let guides = { x1: 0, x2: 0, cap: 0, xHeight: 0, baseline: 0 }
+    let guideAlpha = 0
     const kicks: Kick[] = []
     const press = { x: 0, y: 0, time: 0, index: -1 }
     const pointer = { x: 0, y: 0, inside: false }
@@ -183,6 +186,15 @@ export function TechName({ text, active }: { text: string; active: boolean }) {
         })
       })
       word.size = size
+      const caret = heading.querySelector('.cursor')?.getBoundingClientRect()
+      const baseline = glyphs[0]?.baseline ?? 0
+      guides = {
+        x1: Math.min(...glyphs.map((g) => g.x)),
+        x2: caret ? caret.right - ox : word.right,
+        cap: baseline - ctx.measureText('H').actualBoundingBoxAscent,
+        xHeight: baseline - ctx.measureText('x').actualBoundingBoxAscent,
+        baseline,
+      }
       word.left = Math.min(...glyphs.map((g) => g.box.x1))
       word.right = Math.max(...glyphs.map((g) => g.box.x2))
       word.top = Math.min(...glyphs.map((g) => g.box.y1))
@@ -267,6 +279,49 @@ export function TechName({ text, active }: { text: string; active: boolean }) {
         }
       }
       ctx.globalAlpha = 1
+    }
+
+    /**
+     * Faint typographic guides across the name. The cap height and x-height labels sit at the right
+     * end, above the "_"; the baseline label sits at the left end, under the line (the "_" is on it).
+     */
+    const drawGuides = (a: number) => {
+      if (a < 0.005) return
+      const { x1, x2 } = guides
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.strokeStyle = accent
+      ctx.fillStyle = accent
+      ctx.lineWidth = 1
+      ctx.font = LABEL_FONT
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px'
+      for (const [y, label, side] of [
+        [guides.cap, 'cap height', 'right'],
+        [guides.xHeight, 'x-height', 'right'],
+        [guides.baseline, 'baseline', 'left'],
+      ] as const) {
+        const cy = crisp(y)
+        ctx.globalAlpha = a * 0.35
+        ctx.beginPath()
+        ctx.moveTo(x1, cy)
+        ctx.lineTo(x2, cy)
+        ctx.stroke()
+        ctx.globalAlpha = a * 0.8
+        ctx.fillRect(Math.round(x1) - 1, Math.round(y) - 1, 3, 3)
+        ctx.fillRect(Math.round(x2) - 1, Math.round(y) - 1, 3, 3)
+        ctx.globalAlpha = a * 0.7
+        if (side === 'right') {
+          ctx.textAlign = 'right'
+          ctx.textBaseline = 'bottom'
+          ctx.fillText(label, Math.round(x2), Math.round(y) - 4)
+        } else {
+          ctx.textAlign = 'left'
+          ctx.textBaseline = 'top'
+          ctx.fillText(label, Math.round(x1), Math.round(y) + 5)
+        }
+      }
+      ctx.textAlign = 'left'
+      ctx.globalAlpha = 1
+      ctx.setTransform(1, 0, 0, 1, 0, 0)
     }
 
     /** Selection frame around the focused letter, with corner handles and a size/offset label. */
@@ -435,6 +490,12 @@ export function TechName({ text, active }: { text: string; active: boolean }) {
         else glyph.outline = target
       })
 
+      // Guides rest faintly and brighten while the name is hovered or a letter is held.
+      const guideTarget = pointer.inside || dragging >= 0 ? 1 : 0.5
+      guideAlpha = approach(guideAlpha, guideTarget, dt, 0.18)
+      if (Math.abs(guideAlpha - guideTarget) < 0.003) guideAlpha = guideTarget
+      else moving = true
+
       const hovering = focus >= 0 && pointer.inside
       const nextCursor = dragging >= 0 ? 'grabbing' : hovering ? 'grab' : ''
       if (nextCursor !== cursor) {
@@ -445,6 +506,7 @@ export function TechName({ text, active }: { text: string; active: boolean }) {
       ctx.setTransform(1, 0, 0, 1, 0, 0)
       ctx.globalAlpha = 1
       ctx.clearRect(0, 0, canvas.width, canvas.height)
+      drawGuides(guideAlpha)
       // A dashed ghost stays at the home position of any letter that has been moved.
       for (const glyph of glyphs) {
         const moved = Math.hypot(glyph.offset.x, glyph.offset.y)
