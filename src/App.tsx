@@ -1,9 +1,24 @@
-import { useState } from 'react'
-import { Blocks, Logo, Module, Wordmark } from './components/Art'
+import { useCallback, useEffect, useState } from 'react'
+import { Module } from './components/Art'
+import { CountUp } from './components/CountUp'
+import { Hero } from './components/Hero'
 import { ProjectCard } from './components/ProjectCard'
-import { categories, projects, site } from './content'
+import { SideNav } from './components/SideNav'
+import { categories, experience, projects, sections, site } from './content'
+import { storage, useScrollSpy } from './hooks'
 
 const ALL = 'All'
+const PIN_KEY = 'nav-pinned'
+
+// Splash timeline (ms): name rises from its mask, holds, then the curtain wipes up.
+const RISE_START = 100
+const RISE = 800
+const HOLD = 500
+const WIPE = 900
+const INTRO_TOTAL = RISE_START + RISE + HOLD + WIPE
+
+/** index.html decides before first paint whether the splash plays (and shows the curtain). */
+const firstIntro = document.documentElement.dataset.intro === 'play' ? 'play' : 'skip'
 
 const socials = site.socials.filter((s) => s.href)
 const hasContact = Boolean(site.email || site.cv || socials.length)
@@ -31,9 +46,73 @@ function ContactLinks() {
   )
 }
 
+function SectionTitle({ id, children }: { id: string; children: React.ReactNode }) {
+  const n = sections.findIndex((s) => s.id === id) + 1
+  return (
+    <h2 className="title" id={`${id}-title`}>
+      <span className="title__num">{String(n).padStart(2, '0')}</span>
+      {children}
+    </h2>
+  )
+}
+
 function App() {
+  const [intro, setIntro] = useState<'play' | 'skip' | 'done'>(firstIntro)
+  const [pinned, setPinned] = useState(() => storage.get(PIN_KEY) === 'true')
+  const [menuOpen, setMenuOpen] = useState(false)
   const [category, setCategory] = useState(ALL)
   const [query, setQuery] = useState('')
+  const active = useScrollSpy(sections.map((s) => s.id))
+
+  useEffect(() => {
+    if (intro !== 'play') return
+    const root = document.documentElement
+    const counter = document.getElementById('splash-count')
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+    window.scrollTo(0, 0)
+    let cancelled = false
+    let frame = 0
+    let timer = 0
+    // Start once the display face is ready (or after 700ms) so the name never swaps font mid-reveal.
+    const fontReady = Promise.race([
+      document.fonts.load('700 1em Tektur'),
+      new Promise((resolve) => window.setTimeout(resolve, 700)),
+    ])
+    fontReady.then(() => {
+      if (cancelled) return
+      root.classList.add('intro-run')
+      const start = performance.now()
+      const loading = RISE_START + RISE + HOLD
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / loading)
+        if (counter) counter.textContent = String(Math.round(t * 100)).padStart(3, '0')
+        if (t < 1) frame = requestAnimationFrame(tick)
+      }
+      frame = requestAnimationFrame(tick)
+      timer = window.setTimeout(() => {
+        root.dataset.intro = 'done'
+        root.classList.remove('intro-run')
+        // Lets the side nav slide in now that the curtain is gone.
+        root.classList.add('intro-reveal')
+        try {
+          window.sessionStorage.setItem('intro-seen', '1')
+        } catch {
+          /* storage unavailable: the splash may play again next time */
+        }
+        setIntro('done')
+      }, INTRO_TOTAL)
+    })
+    return () => {
+      cancelled = true
+      cancelAnimationFrame(frame)
+      window.clearTimeout(timer)
+    }
+  }, [intro])
+
+  const pin = useCallback((value: boolean) => {
+    setPinned(value)
+    storage.set(PIN_KEY, String(value))
+  }, [])
 
   const [featured, ...rest] = projects
   const term = query.trim().toLowerCase()
@@ -44,112 +123,90 @@ function App() {
   )
 
   return (
-    <div className="page" id="top">
-      <header className="bar">
-        <a className="brand" href="#top">
-          <Logo />
-          {site.name}
-        </a>
-        <nav aria-label="Main">
-          <a href="#work">Work</a>
-          <a href="#about">About</a>
-          <a href="#contact">Contact</a>
-        </nav>
-        {hasContact && (
-          <a className="button button--solid" href="#contact">
-            Get in touch
-          </a>
-        )}
-      </header>
+    <div className="site" data-pinned={pinned}>
+      <SideNav
+        active={active}
+        pinned={pinned}
+        onPin={pin}
+        onMenuChange={setMenuOpen}
+      />
 
-      <main className="frame">
-        <h1>
-          <span className="sr-only">{site.name}</span>
-          <Wordmark text="FRANCIS_" />
-        </h1>
+      <main className="main" inert={menuOpen}>
+        <div className="frame">
+          <Hero introDone={intro !== 'play'} />
 
-        <section className="hero" aria-label="Introduction">
-          <div className="hero__portrait">
-            {site.portrait ? (
-              <img src={site.portrait} alt={`Portrait of ${site.name}`} width={640} height={800} />
-            ) : (
-              <div className="placeholder" aria-hidden="true">
-                [Your photo]
+          <section id="projects" aria-labelledby="projects-title">
+            <div className="section-head">
+              <SectionTitle id="projects">
+                Projects <CountUp value={projects.length} />
+              </SectionTitle>
+            </div>
+            <div className="featured">
+              <ProjectCard project={featured} featured />
+            </div>
+            <div className="filters">
+              <div className="filters__group" role="group" aria-label="Filter by type">
+                {[ALL, ...categories].map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    aria-pressed={c === category}
+                    onClick={() => setCategory(c)}
+                  >
+                    {c}
+                  </button>
+                ))}
               </div>
-            )}
-          </div>
-          <div className="hero__intro">
-            <p className="hero__role">{site.role}</p>
-            <p>{site.intro}</p>
-            <p className="marker">{site.now}</p>
-            {hasContact && <ContactLinks />}
-          </div>
-          <ProjectCard project={featured} featured />
-        </section>
-
-        <section id="work" aria-labelledby="work-title">
-          <h2 className="title" id="work-title">
-            Work <span>{String(projects.length).padStart(2, '0')}</span>
-          </h2>
-          <div className="filters">
-            <div className="filters__group" role="group" aria-label="Filter by type">
-              {[ALL, ...categories].map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  aria-pressed={c === category}
-                  onClick={() => setCategory(c)}
-                >
-                  {c}
-                </button>
+              <input
+                id="search"
+                name="search"
+                type="search"
+                autoComplete="off"
+                aria-label="Search projects"
+                placeholder="Search projects…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
+            <div className="grid">
+              {visible.map((p) => (
+                <ProjectCard key={p.id} project={p} />
               ))}
             </div>
-            <input
-              id="search"
-              type="search"
-              aria-label="Search projects"
-              placeholder="Search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
-          <div className="grid">
-            {visible.map((p) => (
-              <ProjectCard key={p.id} project={p} />
-            ))}
-          </div>
-          <p className="empty" role="status">
-            {visible.length === 0 && 'No projects match. Try another filter or search.'}
-          </p>
-        </section>
+            <p className="empty" role="status">
+              {visible.length === 0 && 'No projects match. Try another filter or search.'}
+            </p>
+          </section>
 
-        <section className="about" id="about" aria-labelledby="about-title">
-          <div>
-            <h2 className="title" id="about-title">
-              About
-            </h2>
-            {site.about.map((text) => (
-              <p key={text}>{text}</p>
-            ))}
-          </div>
-          <div>
-            <h3>Skills</h3>
-            <ul>
-              {site.skills.map((skill) => (
-                <li key={skill}>{skill}</li>
+          <section className="experience" id="experience" aria-labelledby="experience-title">
+            <div className="section-head">
+              <SectionTitle id="experience">Experience</SectionTitle>
+            </div>
+            <ol className="jobs">
+              {experience.map((job, i) => (
+                <li key={i} className="job">
+                  <p className="job__period">{job.period}</p>
+                  <div>
+                    <h3>{job.role}</h3>
+                    <p className="job__org">{job.org}</p>
+                  </div>
+                  <p>{job.summary}</p>
+                </li>
               ))}
-            </ul>
-          </div>
-          <Blocks />
-        </section>
+            </ol>
+          </section>
 
-        <footer className="contact" id="contact">
-          <h2>
-            Ready to discuss <span>your project?</span>
-          </h2>
-          <Module />
-          {hasContact ? <ContactLinks /> : <p>[Add your email, CV and social links]</p>}
-        </footer>
+          <section className="contact" id="contact" aria-labelledby="contact-title">
+            <div>
+              <SectionTitle id="contact">Contact</SectionTitle>
+              <p className="contact__lead">
+                Ready to discuss <span>your project?</span>
+              </p>
+            </div>
+            <Module />
+            {hasContact ? <ContactLinks /> : <p className="muted">[Add your email, CV and social links]</p>}
+          </section>
+        </div>
       </main>
     </div>
   )

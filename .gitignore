@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Original full-size photo (the site uses src/assets/francis.jpg)
+src/Francis Photo.jpeg
