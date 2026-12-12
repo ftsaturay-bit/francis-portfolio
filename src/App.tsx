@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Module } from './components/Art'
 import { CountUp } from './components/CountUp'
+import { GuideRule, Guides } from './components/Guides'
 import { Hero } from './components/Hero'
 import { ProjectCard } from './components/ProjectCard'
 import { SideNav } from './components/SideNav'
@@ -147,16 +148,21 @@ function App() {
         <div className="frame">
           <Hero introDone={intro !== 'play'} />
 
-          <section id="projects" aria-labelledby="projects-title">
+          <section className="projects" id="projects" aria-labelledby="projects-title">
+            <Guides />
+            <GuideRule at="top" />
             <div className="section-head">
               <SectionTitle id="projects">
                 Projects <CountUp value={projects.length} />
               </SectionTitle>
+              <GuideRule at="bottom" />
             </div>
             <div className="featured">
               <ProjectCard project={featured} featured />
             </div>
             <div className="filters">
+              <GuideRule at="top" />
+              <GuideRule at="bottom" />
               <div className="filters__group" role="group" aria-label="Filter by type">
                 {[ALL, ...categories].map((c) => (
                   <button

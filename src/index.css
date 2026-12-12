@@ -78,7 +78,16 @@ a:hover .nudge, a:focus-visible .nudge { transform: translateY(3px); }
 /* Page frame, offset by the rail */
 .main { overflow-x: clip; margin-left: var(--rail); transition: margin-left 350ms var(--ease); }
 .site[data-pinned='true'] .main { margin-left: var(--rail-open); }
-.frame { margin: 0 var(--gutter); }
+.frame {
+  --pad: clamp(12px, 1.6vw, 24px);
+  --grid: rgb(17 17 17 / 0.1);
+  /* The hero's vertical guides, as x offsets from the frame's left edge. cqw resolves only inside a
+     .projects container, the one place these are used; the hero places its own lines by its grid. */
+  --g1: var(--pad);
+  --g2: calc(55cqw + 44px);
+  --g3: calc(100cqw - var(--pad));
+  margin: 0 var(--gutter);
+}
 .frame > section { position: relative; border: 1px solid var(--line); border-bottom: 0; }
 .frame > .hero { border: 0; }
 
@@ -86,8 +95,6 @@ a:hover .nudge, a:focus-visible .nudge { transform: translateY(3px); }
 .hero {
   --name: clamp(4rem, 12.5vw, 15rem);
   --top: clamp(20px, 2.6vw, 40px);
-  --grid: rgb(17 17 17 / 0.1);
-  --pad: clamp(12px, 1.6vw, 24px);
   --cap: 34px;
   position: relative;
   display: grid;
@@ -157,7 +164,7 @@ a:hover .nudge, a:focus-visible .nudge { transform: translateY(3px); }
 .cline--top, .cline--bottom { left: -100vw; right: -100vw; height: 1px; }
 .cline--top { top: 0; }
 .cline--bottom { bottom: -1px; }
-.cline--left, .cline--right { top: -100vh; bottom: -140px; width: 1px; }
+.cline--left, .cline--right { top: -100vh; bottom: calc(-1 * (var(--cap) + 32px)); width: 1px; } /* ends at the hero's bottom; Projects carries it on */
 .cline--left { left: 0; }
 .cline--right { right: -1px; }
 .cross--tl { top: -6px; left: -6px; }
@@ -180,6 +187,28 @@ a:hover .nudge, a:focus-visible .nudge { transform: translateY(3px); }
 .slide::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 300ms var(--out); }
 .hero__socials a:hover .slide::after, .hero__socials a:focus-visible .slide::after { transform: scaleX(1); }
 
+/* Projects: unboxed, so the hero's guides run straight through it (see Guides.tsx) */
+.frame > .projects { border: 0; container-type: inline-size; }
+.guides { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.guides__line { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--grid); }
+.guides__line--1 { left: var(--g1); }
+.guides__line--2 { left: var(--g2); }
+.guides__line--3 { left: var(--g3); }
+.guides__line .cross { bottom: -6px; left: -5px; }
+/* Horizontal guides: full-bleed like the hero's .cline--top, with a cross on each vertical guide */
+.projects .section-head, .projects .filters { position: relative; }
+.guide-rule { position: absolute; left: -100vw; right: -100vw; z-index: -1; height: 1px; background: var(--grid); pointer-events: none; }
+.guide-rule--top { top: 0; }
+.guide-rule--bottom { bottom: -1px; }
+.guide-rule .cross { top: -5px; }
+.guide-cross--1 { left: calc(100vw + var(--g1) - 5px); }
+.guide-cross--2 { left: calc(100vw + var(--g2) - 5px); }
+.guide-cross--3 { left: calc(100vw + var(--g3) - 5px); }
+/* Content runs from guide 1 to guide 3 */
+.projects .section-head { padding-inline: var(--g1); }
+.projects .featured, .projects .filters, .projects .grid, .projects .empty { padding-inline: var(--g1); }
+.projects .filters { border-block: 0; }
+
 /* Section heads */
 .section-head { padding: 40px 24px 20px; }
 .title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; font: 700 clamp(26px, 2.4vw, 34px)/1.15 var(--display); text-wrap: balance; }
@@ -199,10 +228,11 @@ a:hover .nudge, a:focus-visible .nudge { transform: translateY(3px); }
 .card__text { position: relative; min-width: 0; padding: 18px 16px; background: var(--panel); }
 .card__text p { margin-top: 6px; }
 .card h3 { font: 700 22px/1.2 var(--display); overflow-wrap: anywhere; }
-.card--featured .card__face { flex-direction: row; }
-.card--featured .card__image { flex: 0 0 60%; width: 60%; height: auto; min-height: 280px; aspect-ratio: auto; }
-.card--featured .card__image.placeholder { border-bottom: 0; border-right: 1px dashed var(--muted); }
-.card--featured .card__text { align-self: center; }
+/* Featured mirrors the hero: text on the left, the image under the photo, between guides 2 and 3 */
+.card--featured .card__face { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--g3) - var(--g2) - 1px); }
+.card--featured .card__image { order: 2; width: 100%; height: 100%; min-height: 280px; aspect-ratio: auto; }
+.card--featured .card__image.placeholder { border-bottom: 0; border-left: 1px dashed var(--muted); }
+.card--featured .card__text { order: 1; align-self: center; padding: 48px var(--g1) 24px; }
 .card__foot { display: flex; border-top: 1px solid var(--line); }
 .card dl { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; padding: 16px; }
 .card--featured dl { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -318,6 +348,13 @@ a.card__go:hover { background: var(--accent); }
   .contact { grid-template-columns: 1fr 1fr; }
   .module { display: none; }
   .filters input { flex: 1 1 100%; }
+  /* Tablet: the hero's photo guides don't carry on; only the text-edge guide runs through Projects */
+  .guides__line--2, .guides__line--3, .guide-cross--2, .guide-cross--3 { display: none; }
+  /* With the photo guides gone, the featured card stacks: image on top, text below */
+  .card--featured .card__face { grid-template-columns: minmax(0, 1fr); }
+  .card--featured .card__image { order: 0; height: auto; min-height: 0; aspect-ratio: 16 / 10; }
+  .card--featured .card__image.placeholder { border-left: 0; border-bottom: 1px dashed var(--muted); }
+  .card--featured .card__text { padding: 20px var(--g1); }
 }
 
 @media (max-width: 767px) {
@@ -338,7 +375,7 @@ a.card__go:hover { background: var(--accent); }
   .menu .muted { color: var(--on-dark); opacity: 0.7; }
   .menu .socials a { text-decoration-color: var(--on-dark); }
 
-  .frame { margin: 0; }
+  .frame { --pad: 16px; margin: 0; }
   .frame > section { border-inline: 0; }
   .hero { --name: calc((100vw - 36px) / 4); grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: 'name' 'label' 'photo' 'intro' 'cta' 'socials' 'status'; height: auto; min-height: 0; }
   .hero__name { padding: 76px 0 0 14px; }
@@ -353,11 +390,9 @@ a.card__go:hover { background: var(--accent); }
   .hero__cta .button { width: 100%; }
   .hero__socials { grid-area: socials; justify-self: stretch; align-self: auto; flex-wrap: wrap; gap: 8px 10px; margin: 0; padding: 28px 16px 0; transform: none; }
   .status { align-self: auto; padding: 22px 16px 32px; }
-  .section-head, .featured, .filters, .grid, .jobs, .contact { padding-inline: 16px; }
+  .section-head, .jobs, .contact { padding-inline: 16px; } /* Projects pads from its guide (--g1) */
   .grid, .contact { grid-template-columns: minmax(0, 1fr); }
-  .card--featured .card__face { flex-direction: column; }
-  .card--featured .card__image { flex: none; width: 100%; min-height: 0; aspect-ratio: 16 / 10; }
-  .card--featured .card__image.placeholder { border-right: 0; border-bottom: 1px dashed var(--muted); }
+  .card--featured .card__text { padding: 18px 16px; }
   .card--featured .card__text { align-self: auto; }
   .card--featured dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filters input { font-size: 16px; }

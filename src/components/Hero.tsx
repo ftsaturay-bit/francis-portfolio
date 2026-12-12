@@ -1,7 +1,6 @@
 import { Brain, Bug, CodeXml, Palette, Pencil, Sparkles, type LucideIcon } from 'lucide-react'
-import { projects, site, type PillIcon, type Segment } from '../content'
+import { site, type PillIcon, type Segment } from '../content'
 import { useManilaTime } from '../hooks'
-import { CountUp } from './CountUp'
 import { RefinePhoto } from './RefinePhoto'
 import { TechName } from './TechName'
 
@@ -150,7 +149,7 @@ export function Hero({ introDone }: { introDone: boolean }) {
       </ul>
 
       <p className="status">
-        PROJECTS <CountUp value={projects.length} ready={introDone} /> · MNL <span className="tabular">{time}</span> ·
+        MNL <span className="tabular">{time}</span> ·
         status: {site.status}{' '}
         <span className="blink" aria-hidden="true">
           ▮
