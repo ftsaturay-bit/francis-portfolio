@@ -172,7 +172,7 @@ a:hover .nudge, a:focus-visible .nudge { transform: translateY(3px); }
 .edge-cross--bottom { bottom: calc(32px + var(--cap) - 6px); }
 
 /* Socials run up the photo's left edge */
-.hero__socials { grid-area: photo; z-index: 1; align-self: end; justify-self: start; display: flex; gap: 10px; margin: 0 0 calc(32px + var(--cap)); padding: 0; list-style: none; font-size: 12px; white-space: nowrap; transform-origin: 0 100%; transform: rotate(-90deg) translateY(calc(100% + 14px)); }
+.hero__socials { grid-area: photo; z-index: 1; align-self: end; justify-self: start; display: flex; gap: 10px; margin: 0 0 calc(56px + var(--cap)); padding: 0; list-style: none; font-size: 12px; white-space: nowrap; transform-origin: 0 100%; transform: rotate(-90deg) translateY(calc(100% + 14px)); }
 .hero__socials li { display: flex; gap: 10px; }
 .sep { color: var(--control); }
 .hero__socials a { display: inline-block; }
