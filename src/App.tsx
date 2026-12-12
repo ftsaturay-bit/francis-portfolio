@@ -80,6 +80,18 @@ function App() {
     ])
     fontReady.then(() => {
       if (cancelled) return
+      // Offset that centres the name (and its cursor) in the viewport; the CSS eases it back to 0 during the wipe.
+      const name = document.querySelector<HTMLElement>('.hero__name')
+      const parts = name ? [...name.querySelectorAll<HTMLElement>('.name-mask, .cursor')] : []
+      if (name && parts.length) {
+        const rects = parts.map((el) => el.getBoundingClientRect())
+        const left = Math.min(...rects.map((r) => r.left))
+        const right = Math.max(...rects.map((r) => r.right))
+        const top = Math.min(...rects.map((r) => r.top))
+        const bottom = Math.max(...rects.map((r) => r.bottom))
+        name.style.setProperty('--splash-x', `${window.innerWidth / 2 - (left + right) / 2}px`)
+        name.style.setProperty('--splash-y', `${window.innerHeight / 2 - (top + bottom) / 2}px`)
+      }
       root.classList.add('intro-run')
       const start = performance.now()
       const loading = RISE_START + RISE + HOLD
